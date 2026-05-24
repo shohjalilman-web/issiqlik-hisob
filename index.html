@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Issiqliq">
+<link rel="manifest" href="manifest.json">
+<title>Issiqliq Hisob</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #22263a;
+  --accent: #FF6B35;
+  --accent2: #4ECDC4;
+  --text: #f0f0f0;
+  --muted: #7a7f9a;
+  --border: rgba(255,255,255,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+body{display:flex;flex-direction:column}
+
+/* HEADER */
+.topbar{
+  background:var(--bg);
+  padding:env(safe-area-inset-top,12px) 16px 0;
+  padding-top:calc(env(safe-area-inset-top,0px) + 12px);
+  flex-shrink:0;
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.app-title{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--accent);letter-spacing:-0.5px}
+.app-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.offline-dot{width:8px;height:8px;border-radius:50%;background:#4ECDC4}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  display:flex;background:var(--surface);
+  border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  flex-shrink:0;
+}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:'DM Sans',sans-serif;transition:color .2s}
+.nav-btn.active{color:var(--accent)}
+.nav-icon{font-size:22px;line-height:1}
+.nav-label{font-size:10px;font-weight:500;letter-spacing:0.3px}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+
+/* PAGES */
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.card-title span{font-size:18px}
+
+/* FORM FIELDS */
+.field{margin-bottom:12px}
+.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:500}
+.field input,.field select{
+  width:100%;padding:12px 14px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);font-size:15px;
+  font-family:'DM Sans',sans-serif;outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7f9a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.field input:focus,.field select:focus{border-color:var(--accent);background:#1e2130}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* CALC BUTTON */
+.calc-btn{
+  width:100%;padding:15px;margin-top:4px;
+  background:var(--accent);border:none;border-radius:var(--radius-sm);
+  color:#fff;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;
+  cursor:pointer;letter-spacing:0.3px;transition:opacity .15s;
+}
+.calc-btn:active{opacity:0.8}
+
+/* RESULTS */
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.res-item{background:var(--surface2);border-radius:var(--radius-sm);padding:12px}
+.res-item.full{grid-column:span 2}
+.res-label{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.res-val{font-size:22px;font-weight:700;font-family:'Space Mono',monospace;color:var(--text)}
+.res-unit{font-size:11px;color:var(--muted);font-weight:400;font-family:'DM Sans',sans-serif}
+.res-val.accent{color:var(--accent)}
+.res-val.teal{color:var(--accent2)}
+
+/* TABLE */
+.mini-table{width:100%;font-size:12px;border-collapse:collapse}
+.mini-table th{color:var(--muted);text-align:left;padding:6px 4px;border-bottom:1px solid var(--border);font-weight:500}
+.mini-table td{padding:8px 4px;border-bottom:1px solid var(--border);color:var(--text)}
+.mini-table tr:last-child td{border:none}
+
+/* BADGES */
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;margin:3px 3px 3px 0}
+.b-ok{background:rgba(78,205,196,0.15);color:#4ECDC4}
+.b-warn{background:rgba(255,107,53,0.15);color:#FF6B35}
+.b-info{background:rgba(150,150,255,0.15);color:#9999ff}
+
+/* HOME PAGE */
+.hero{text-align:center;padding:24px 0 16px}
+.hero-title{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;line-height:1.2}
+.hero-title em{color:var(--accent);font-style:normal}
+.hero-sub{font-size:14px;color:var(--muted);margin-top:8px}
+.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mod-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 14px;cursor:pointer;transition:border-color .2s,transform .1s}
+.mod-tile:active{transform:scale(0.97)}
+.mod-tile.orange{border-top:3px solid var(--accent)}
+.mod-tile.teal{border-top:3px solid var(--accent2)}
+.mod-tile.purple{border-top:3px solid #9999ff}
+.mod-tile.green{border-top:3px solid #7bc67a}
+.tile-icon{font-size:28px;margin-bottom:8px}
+.tile-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.tile-desc{font-size:11px;color:var(--muted)}
+
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="app-title">🔥 ISSIQLIQ HISOB</div>
+      <div class="app-sub">Muhandislik kalkulyatori</div>
+    </div>
+    <div class="offline-dot" id="status-dot" title="Offline ishlaydi"></div>
+  </div>
+</div>
+
+<div class="content" id="content">
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-title">Hamma hisob<br>bir <em>joyda</em></div>
+      <div class="hero-sub">Tanlang va hisoblang</div>
+    </div>
+    <div class="module-grid">
+      <div class="mod-tile orange" onclick="goPage('poteria')">
+        <div class="tile-icon">🏠</div>
+        <div class="tile-name">Issiqlik yo'qotish</div>
+        <div class="tile-desc">Devor, oyna, eshik, pol</div>
+      </div>
+      <div class="mod-tile teal" onclick="goPage('radiator')">
+        <div class="tile-icon">📊</div>
+        <div class="tile-name">Radiator</div>
+        <div class="tile-desc">Panel uzunligi, sektsiya</div>
+      </div>
+      <div class="mod-tile purple" onclick="goPage('toppol')">
+        <div class="tile-icon">🌡️</div>
+        <div class="tile-name">Issiq pol</div>
+        <div class="tile-desc">Quvur, oqim, karishlik</div>
+      </div>
+      <div class="mod-tile green" onclick="goPage('gidro')">
+        <div class="tile-icon">💧</div>
+        <div class="tile-name">Gidravlika</div>
+        <div class="tile-desc">Sarf, tezlik, bosim</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-title"><span>ℹ️</span> Qo'llanma</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">
+        Pastdagi menyudan yoki kartochkadan modul tanlang. Parametrlarni kiriting va <strong style="color:var(--accent)">Hisoblash</strong> tugmasini bosing. Dastur internet bo'lmasa ham ishlaydi.
+      </p>
+    </div>
+  </div>
+
+  <!-- POTERIA -->
+  <div class="page" id="page-poteria">
+    <div class="card">
+      <div class="card-title"><span>🌡️</span> Harorat</div>
+      <div class="row2">
+        <div class="field"><label>Tashqi t1 (°C)</label><input type="number" id="t1" value="-25" inputmode="decimal"></div>
+        <div class="field"><label>Ichki t2 (°C)</label><input type="number" id="t2" value="20" inputmode="decimal"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📐</span> Xona o'lchami</div>
+      <div class="row2">
+        <div class="field"><label>Eni (a) m</label><input type="number" id="xa" value="4" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>Uzunligi (b) m</label><input type="number" id="xb" value="5" step="0.1" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label>Balandlik (h) m</label><input type="number" id="xh" value="2.8" step="0.1" inputmode="decimal"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🧱</span> Devor</div>
+      <div class="row2">
+        <div class="field"><label>Qalinlik (d) m</label><input type="number" id="dwall" value="0.38" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label>Material</label>
+          <select id="wallmat">
+            <option value="0.64">Xom g'isht</option>
+            <option value="0.70">Pishgan g'isht</option>
+            <option value="0.65">Shlaka blok</option>
+            <option value="0.28">Gaz blok</option>
+            <option value="0.38">Pena/gips blok</option>
+            <option value="0.04">Penoplex</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🪟</span> Oyna va eshik</div>
+      <div class="row2">
+        <div class="field"><label>Oyna (m²)</label><input type="number" id="oyna" value="2.4" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>Oyna turi</label>
+          <select id="oynaR">
+            <option value="0.33">Alu 1 sl</option>
+            <option value="0.47">Alu 2 sl</option>
+            <option value="0.68">Plastik</option>
+            <option value="0.16">Vitraj</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Eshik (m²)</label><input type="number" id="eshik" value="1.8" step="0.1" inputmode="decimal"></div>
+    </div>
+    <button class="calc-btn" onclick="calcPoteria()">⚡ Hisoblash</button>
+    <div id="res-poteria" class="hidden" style="margin-top:14px">
+      <div class="card">
+        <div class="card-title"><span>📊</span> Natijalar</div>
+        <div class="res-grid" id="rc-p"></div>
+        <table class="mini-table" id="rt-p">
+          <thead><tr><th>Konstruksiya</th><th>m²</th><th>R</th><th>Q (Wt)</th></tr></thead>
+          <tbody id="rb-p"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RADIATOR -->
+  <div class="page" id="page-radiator">
+    <div class="card">
+      <div class="card-title"><span>🌡️</span> Haroratlar</div>
+      <div class="row2">
+        <div class="field"><label>Kirish (°C)</label><input type="number" id="r-tin" value="75" inputmode="decimal"></div>
+        <div class="field"><label>Chiqish (°C)</label><input type="number" id="r-tout" value="55" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label>Xona harorati (°C)</label><input type="number" id="r-troom" value="20" inputmode="decimal"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📊</span> Radiator</div>
+      <div class="field"><label>Kerakli Q (Wt)</label><input type="number" id="r-q" value="1500" inputmode="decimal"></div>
+      <div class="field"><label>Balandlik</label>
+        <select id="r-height">
+          <option value="300" data-qnom="899">300 mm — 899 Wt/m</option>
+          <option value="400" data-qnom="1236">400 mm — 1236 Wt/m</option>
+          <option value="500" data-qnom="1400" selected>500 mm — 1400 Wt/m</option>
+          <option value="600" data-qnom="1624">600 mm — 1624 Wt/m</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcRadiator()">⚡ Hisoblash</button>
+    <div id="res-radiator" class="hidden" style="margin-top:14px">
+      <div class="card">
+        <div class="card-title"><span>📊</span> Natijalar</div>
+        <div class="res-grid" id="rc-r"></div>
+        <div id="rd-r" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ISSIQ POL -->
+  <div class="page" id="page-toppol">
+    <div class="card">
+      <div class="card-title"><span>🏠</span> Xona</div>
+      <div class="row2">
+        <div class="field"><label>Maydon (m²)</label><input type="number" id="tp-s" value="15" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label>Quvur qadam</label>
+          <select id="tp-step">
+            <option value="15">15 sm</option>
+            <option value="20" selected>20 sm</option>
+            <option value="25">25 sm</option>
+            <option value="30">30 sm</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🌡️</span> Harorat va qoplama</div>
+      <div class="row2">
+        <div class="field"><label>Kirish harorat</label>
+          <select id="tp-tin">
+            <option value="45">45 °C</option>
+            <option value="50" selected>50 °C</option>
+            <option value="55">55 °C</option>
+          </select>
+        </div>
+        <div class="field"><label>Xona harorat</label>
+          <select id="tp-troom">
+            <option value="20" selected>20 °C</option>
+            <option value="22">22 °C</option>
+            <option value="24">24 °C</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Pol qoplama</label>
+          <select id="tp-cover">
+            <option value="kafel" selected>Kafel</option>
+            <option value="laminate">Laminat</option>
+          </select>
+        </div>
+        <div class="field"><label>Ulanish (m)</label><input type="number" id="tp-conn" value="5" step="0.5" inputmode="decimal"></div>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcTopPol()">⚡ Hisoblash</button>
+    <div id="res-toppol" class="hidden" style="margin-top:14px">
+      <div class="card">
+        <div class="card-title"><span>📊</span> Natijalar</div>
+        <div class="res-grid" id="rc-tp"></div>
+        <div id="rd-tp" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIDRAVLIKA -->
+  <div class="page" id="page-gidro">
+    <div class="card">
+      <div class="card-title"><span>💧</span> Parametrlar</div>
+      <div class="row2">
+        <div class="field"><label>Q (kWt)</label><input type="number" id="g-q" value="10" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label>ΔT (°C)</label><input type="number" id="g-dt" value="20" inputmode="decimal"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Uzunlik (m)</label><input type="number" id="g-l" value="50" step="5" inputmode="decimal"></div>
+        <div class="field"><label>Quvur diametri</label>
+          <select id="g-dn">
+            <option value="16" data-di="13.2">DN16 (13.2mm)</option>
+            <option value="20" data-di="16.6" selected>DN20 (16.6mm)</option>
+            <option value="25" data-di="21.2">DN25 (21.2mm)</option>
+            <option value="32" data-di="26.6">DN32 (26.6mm)</option>
+            <option value="40" data-di="33.2">DN40 (33.2mm)</option>
+            <option value="50" data-di="42.0">DN50 (42.0mm)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcGidro()">⚡ Hisoblash</button>
+    <div id="res-gidro" class="hidden" style="margin-top:14px">
+      <div class="card">
+        <div class="card-title"><span>📊</span> Natijalar</div>
+        <div class="res-grid" id="rc-g"></div>
+        <div id="rd-g" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="goPage('home')">
+    <div class="nav-icon">🏠</div><div class="nav-label">Bosh</div>
+  </button>
+  <button class="nav-btn" id="nav-poteria" onclick="goPage('poteria')">
+    <div class="nav-icon">🧱</div><div class="nav-label">Yo'qotish</div>
+  </button>
+  <button class="nav-btn" id="nav-radiator" onclick="goPage('radiator')">
+    <div class="nav-icon">📊</div><div class="nav-label">Radiator</div>
+  </button>
+  <button class="nav-btn" id="nav-toppol" onclick="goPage('toppol')">
+    <div class="nav-icon">🌡️</div><div class="nav-label">Issiq pol</div>
+  </button>
+  <button class="nav-btn" id="nav-gidro" onclick="goPage('gidro')">
+    <div class="nav-icon">💧</div><div class="nav-label">Gidro</div>
+  </button>
+</nav>
+
+<script>
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  document.getElementById('content').scrollTo(0,0);
+}
+
+function mkCard(label,val,unit,cls=''){
+  return `<div class="res-item"><div class="res-label">${label}</div><div class="res-val ${cls}">${val} <span class="res-unit">${unit}</span></div></div>`;
+}
+
+function calcPoteria(){
+  const t1=+document.getElementById('t1').value;
+  const t2=+document.getElementById('t2').value;
+  const a=+document.getElementById('xa').value;
+  const b=+document.getElementById('xb').value;
+  const h=+document.getElementById('xh').value;
+  const dw=+document.getElementById('dwall').value;
+  const lam=+document.getElementById('wallmat').value;
+  const sOyna=+document.getElementById('oyna').value;
+  const rOyna=+document.getElementById('oynaR').value;
+  const sEshik=+document.getElementById('eshik').value;
+  const dT=t2-t1;
+  const rWall=dw/lam+0.128;
+  const rEshik=0.33+0.128;
+  const sWall=2*(a+b)*h-sOyna-sEshik;
+  const qW=sWall*dT/rWall;
+  const qO=sOyna*dT/rOyna;
+  const qE=sEshik*dT/rEshik;
+  const qTot=qW+qO+qE;
+  const qFin=qTot*1.1;
+
+  document.getElementById('rc-p').innerHTML=
+    mkCard('Jami Q',Math.round(qFin),'Wt','accent')+
+    mkCard('Devor Q',Math.round(qW),'Wt')+
+    mkCard('Oyna Q',Math.round(qO),'Wt')+
+    mkCard('ΔT',dT,'°C','teal');
+
+  document.getElementById('rb-p').innerHTML=`
+    <tr><td>Devor</td><td>${sWall.toFixed(1)}</td><td>${rWall.toFixed(2)}</td><td>${Math.round(qW)}</td></tr>
+    <tr><td>Oyna</td><td>${sOyna}</td><td>${rOyna}</td><td>${Math.round(qO)}</td></tr>
+    <tr><td>Eshik</td><td>${sEshik}</td><td>${rEshik.toFixed(2)}</td><td>${Math.round(qE)}</td></tr>
+    <tr><td><strong>Infiltr. +10%</strong></td><td>—</td><td>—</td><td>${Math.round(qTot*0.1)}</td></tr>
+    <tr><td><strong>JAMI</strong></td><td>—</td><td>—</td><td><strong>${Math.round(qFin)}</strong></td></tr>`;
+  document.getElementById('res-poteria').classList.remove('hidden');
+  document.getElementById('res-poteria').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function calcRadiator(){
+  const tin=+document.getElementById('r-tin').value;
+  const tout=+document.getElementById('r-tout').value;
+  const troom=+document.getElementById('r-troom').value;
+  const q=+document.getElementById('r-q').value;
+  const sel=document.getElementById('r-height');
+  const qNom=+sel.options[sel.selectedIndex].dataset.qnom;
+  const ht=+sel.value;
+  const dtNom=55;
+  const dtReal=(tin+tout)/2-troom;
+  const qReal=qNom*Math.pow(dtReal/dtNom,1.3);
+  const panels=q/qReal;
+  const panelM=Math.ceil(panels*10)/10;
+
+  document.getElementById('rc-r').innerHTML=
+    mkCard('Panel uzunligi',panelM.toFixed(1),'m','accent')+
+    mkCard('1m Q haqiqiy',Math.round(qReal),'Wt/m')+
+    mkCard('ΔT haqiqiy',dtReal.toFixed(0),'°C','teal')+
+    mkCard('Balandlik',ht,'mm');
+
+  document.getElementById('rd-r').innerHTML=
+    `<span class="badge b-ok">✓ ${panelM.toFixed(1)} m panel yotqizing</span>
+     <span class="badge b-info">Δt nom = ${dtNom}°C → haq = ${dtReal.toFixed(1)}°C</span>`;
+  document.getElementById('res-radiator').classList.remove('hidden');
+  document.getElementById('res-radiator').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function calcTopPol(){
+  const s=+document.getElementById('tp-s').value;
+  const step=+document.getElementById('tp-step').value;
+  const tin=+document.getElementById('tp-tin').value;
+  const troom=+document.getElementById('tp-troom').value;
+  const cover=document.getElementById('tp-cover').value;
+  const conn=+document.getElementById('tp-conn').value;
+
+  const qMap={kafel:{45:89,50:103,55:118},laminate:{45:69,50:80,55:92}};
+  const qm2=qMap[cover][tin];
+  const qTotal=s*qm2;
+  const loopLen=s*(100/step);
+  const totalLen=loopLen+conn*2;
+  const rVetka=(0.017*totalLen).toFixed(2);
+  const flow=((qTotal/11.63*1000/3600/1000)*60).toFixed(2);
+
+  document.getElementById('rc-tp').innerHTML=
+    mkCard('1m² Q',Math.round(qm2),'Wt/m²')+
+    mkCard('Jami Q',Math.round(qTotal),'Wt','accent')+
+    mkCard('Quvur uzunligi',Math.round(totalLen),'m','teal')+
+    mkCard('Oqim',flow,'L/min');
+
+  document.getElementById('rd-tp').innerHTML=
+    `<span class="badge b-ok">Karishlik R: ${rVetka} kPa</span>
+     <span class="badge b-info">Qadam: ${step}sm / ${tin}°C kirish</span>
+     <span class="badge b-warn">Qoplama: ${cover==='kafel'?'Kafel':'Laminat'}</span>`;
+  document.getElementById('res-toppol').classList.remove('hidden');
+  document.getElementById('res-toppol').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function calcGidro(){
+  const q=+document.getElementById('g-q').value;
+  const dt=+document.getElementById('g-dt').value;
+  const l=+document.getElementById('g-l').value;
+  const sel=document.getElementById('g-dn');
+  const di=+sel.options[sel.selectedIndex].dataset.di;
+
+  const G=q/(1.163*dt);
+  const Gls=G/3600;
+  const A=Math.PI*(di/1000/2)**2;
+  const v=Gls*1000/A/1000;
+  const Re=v*(di/1000)/0.000658;
+  const lam2=Re<2300?64/Re:0.316/Math.pow(Re,0.25);
+  const R=lam2/(di/1000)*(v**2/2*1000)*0.001;
+  const dP=R*l;
+  const regime=Re<2300?'Laminar 🟢':'Turbulent 🔵';
+  const vStatus=v<0.3?'⚠️ Past (kichrayt)':v>1.5?'⚠️ Baland (kattal)':'✓ Normal';
+
+  document.getElementById('rc-g').innerHTML=
+    mkCard('G sarf',G.toFixed(2),'m³/soat','accent')+
+    mkCard('Tezlik',v.toFixed(2),'m/s')+
+    mkCard('Reynolds',Math.round(Re),' ','teal')+
+    mkCard('ΔP',Math.round(dP),'Pa');
+
+  document.getElementById('rd-g').innerHTML=
+    `<span class="badge b-info">Rejim: ${regime}</span>
+     <span class="badge ${v<0.3||v>1.5?'b-warn':'b-ok'}">v: ${vStatus}</span>
+     <span class="badge b-info">DN: ${sel.value}mm (di=${di}mm)</span>`;
+  document.getElementById('res-gidro').classList.remove('hidden');
+  document.getElementById('res-gidro').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>{
+    document.getElementById('status-dot').style.background='#4ECDC4';
+  });
+}
+</script>
+</body>
+</html>
