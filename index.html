@@ -3,257 +3,367 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f1117">
+<meta name="theme-color" content="#080a12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Issiqliq">
 <link rel="manifest" href="manifest.json">
 <title>Issiqliq Hisob</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #0f1117;
-  --surface: #1a1d27;
-  --surface2: #22263a;
-  --accent: #FF6B35;
-  --accent2: #4ECDC4;
-  --text: #f0f0f0;
-  --muted: #7a7f9a;
-  --border: rgba(255,255,255,0.08);
-  --radius: 16px;
-  --radius-sm: 10px;
+:root{
+  --bg:#080a12;
+  --bg2:#0d1020;
+  --surface:#111527;
+  --surface2:#171b2e;
+  --surface3:#1e2340;
+  --accent:#ff5e2c;
+  --accent2:#00d4aa;
+  --purple:#8b5cf6;
+  --blue:#3b82f6;
+  --text:#e8eaf6;
+  --muted:#6b7280;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --r:14px;--rs:10px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif}
 body{display:flex;flex-direction:column}
 
-/* HEADER */
-.topbar{
-  background:var(--bg);
-  padding:env(safe-area-inset-top,12px) 16px 0;
-  padding-top:calc(env(safe-area-inset-top,0px) + 12px);
-  flex-shrink:0;
-}
-.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.app-title{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--accent);letter-spacing:-0.5px}
-.app-sub{font-size:11px;color:var(--muted);margin-top:1px}
-.offline-dot{width:8px;height:8px;border-radius:50%;background:#4ECDC4}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
 
-/* BOTTOM NAV */
-.bottom-nav{
-  display:flex;background:var(--surface);
-  border-top:1px solid var(--border);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-  flex-shrink:0;
+/* TOPBAR */
+.topbar{
+  background:rgba(8,10,18,0.95);
+  backdrop-filter:blur(20px);
+  padding-top:calc(env(safe-area-inset-top,0px) + 14px);
+  padding-left:18px;padding-right:18px;
+  flex-shrink:0;position:relative;z-index:10;
 }
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:'DM Sans',sans-serif;transition:color .2s}
-.nav-btn.active{color:var(--accent)}
-.nav-icon{font-size:22px;line-height:1}
-.nav-label{font-size:10px;font-weight:500;letter-spacing:0.3px}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ff5e2c,#ff8c00);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 20px rgba(255,94,44,0.4)}
+.logo-text{font-size:15px;font-weight:700;letter-spacing:-0.3px}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,212,170,0.4)}50%{opacity:0.8;box-shadow:0 0 0 5px rgba(0,212,170,0)}}
 
 /* CONTENT */
-.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.page{display:none;min-height:100%}
+.page.active{display:block;animation:pageIn .35s cubic-bezier(.25,.46,.45,.94)}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
-/* PAGES */
-.page{display:none;animation:fadeIn .2s ease}
-.page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* BOTTOM NAV */
+.bnav{
+  display:flex;
+  background:rgba(13,16,32,0.97);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px);
+  padding-top:4px;
+  flex-shrink:0;position:relative;z-index:10;
+}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:'Space Grotesk',sans-serif;transition:all .25s;font-size:10px;font-weight:500;position:relative}
+.nb.active{color:var(--accent)}
+.nb.active .ni{transform:scale(1.15);filter:drop-shadow(0 0 8px rgba(255,94,44,0.6))}
+.nb::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--accent);border-radius:2px;transition:width .25s}
+.nb.active::after{width:28px}
+.ni{font-size:20px;line-height:1;transition:transform .25s}
 
-/* CARDS */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
-.card-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
-.card-title span{font-size:18px}
+/* HOME */
+.home-wrap{padding:20px 18px 100px}
+.home-hero{text-align:center;padding:24px 0 28px;position:relative}
+.home-hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:200px;height:200px;background:radial-gradient(circle,rgba(255,94,44,0.12) 0%,transparent 70%);pointer-events:none}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;opacity:0;animation:fadeUp .6s .1s forwards}
+.hero-h1{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-0.5px;opacity:0;animation:fadeUp .6s .2s forwards}
+.hero-h1 em{font-style:normal;background:linear-gradient(135deg,#ff5e2c,#ff8c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-p{font-size:14px;color:var(--muted);margin-top:10px;opacity:0;animation:fadeUp .6s .3s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
-/* FORM FIELDS */
-.field{margin-bottom:12px}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mtile{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px 14px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  opacity:0;animation:fadeUp .5s forwards;
+}
+.mtile:nth-child(1){animation-delay:.35s}
+.mtile:nth-child(2){animation-delay:.42s}
+.mtile:nth-child(3){animation-delay:.49s}
+.mtile:nth-child(4){animation-delay:.56s}
+.mtile::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.mtile:active{transform:scale(0.95)}
+.mtile.o::before{background:linear-gradient(135deg,rgba(255,94,44,0.08),transparent)}
+.mtile.t::before{background:linear-gradient(135deg,rgba(0,212,170,0.08),transparent)}
+.mtile.p::before{background:linear-gradient(135deg,rgba(139,92,246,0.08),transparent)}
+.mtile.b::before{background:linear-gradient(135deg,rgba(59,130,246,0.08),transparent)}
+.mtile:active::before{opacity:1}
+.mtile.o{border-top:2px solid var(--accent)}
+.mtile.t{border-top:2px solid var(--accent2)}
+.mtile.p{border-top:2px solid var(--purple)}
+.mtile.b{border-top:2px solid var(--blue)}
+.tile-ico{font-size:28px;margin-bottom:10px;display:block}
+.tile-n{font-size:13px;font-weight:600;margin-bottom:3px}
+.tile-d{font-size:11px;color:var(--muted);line-height:1.4}
+.tile-arr{position:absolute;top:14px;right:14px;font-size:14px;color:var(--border2)}
+
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;opacity:0;animation:fadeUp .5s .63s forwards}
+.info-card p{font-size:13px;color:var(--muted);line-height:1.7}
+.info-card strong{color:var(--accent2);font-weight:600}
+
+/* SECTIONS */
+.pg-wrap{padding:16px 16px 100px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;margin-top:4px;padding-left:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;transition:border-color .2s}
+.card:focus-within{border-color:var(--border2)}
+.ct{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.ct-dot{width:6px;height:6px;border-radius:50%}
+.ct-dot.o{background:var(--accent)}
+.ct-dot.t{background:var(--accent2)}
+.ct-dot.p{background:var(--purple)}
+.ct-dot.b{background:var(--blue)}
+
+/* FIELDS */
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
 .field label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:500}
 .field input,.field select{
   width:100%;padding:12px 14px;
-  background:var(--surface2);border:1px solid var(--border);
-  border-radius:var(--radius-sm);color:var(--text);font-size:15px;
-  font-family:'DM Sans',sans-serif;outline:none;
-  -webkit-appearance:none;appearance:none;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--rs);
+  color:var(--text);font-size:14px;
+  font-family:'Space Grotesk',sans-serif;
+  outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color .2s,background .2s;
 }
-.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7f9a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
-.field input:focus,.field select:focus{border-color:var(--accent);background:#1e2130}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field input:focus{border-color:rgba(255,94,44,0.5);background:var(--surface3)}
+.field select:focus{border-color:rgba(255,94,44,0.5);background:var(--surface3)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 
-/* CALC BUTTON */
-.calc-btn{
-  width:100%;padding:15px;margin-top:4px;
-  background:var(--accent);border:none;border-radius:var(--radius-sm);
-  color:#fff;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;
-  cursor:pointer;letter-spacing:0.3px;transition:opacity .15s;
-}
-.calc-btn:active{opacity:0.8}
+/* BUTTONS */
+.btn{width:100%;padding:15px;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;margin-top:2px}
+.btn-primary{background:linear-gradient(135deg,#ff5e2c,#ff8c00);color:#fff;box-shadow:0 4px 20px rgba(255,94,44,0.35)}
+.btn-primary:active{transform:scale(0.98);box-shadow:0 2px 10px rgba(255,94,44,0.2)}
+.btn-primary::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .15s}
+.btn-primary:active::after{background:rgba(255,255,255,0.1)}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.btn-ghost:active{transform:scale(0.98);background:var(--surface3)}
+.btn-del{background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2);padding:10px 14px;font-size:13px;width:auto;border-radius:var(--rs)}
+.btn-add{background:rgba(0,212,170,0.1);color:var(--accent2);border:1px solid rgba(0,212,170,0.2);border-radius:var(--rs);padding:14px;font-size:14px;font-weight:600;font-family:'Space Grotesk',sans-serif;width:100%;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-add:active{transform:scale(0.98);background:rgba(0,212,170,0.15)}
 
 /* RESULTS */
-.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.res-item{background:var(--surface2);border-radius:var(--radius-sm);padding:12px}
-.res-item.full{grid-column:span 2}
-.res-label{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
-.res-val{font-size:22px;font-weight:700;font-family:'Space Mono',monospace;color:var(--text)}
-.res-unit{font-size:11px;color:var(--muted);font-weight:400;font-family:'DM Sans',sans-serif}
-.res-val.accent{color:var(--accent)}
-.res-val.teal{color:var(--accent2)}
+.res-wrap{margin-top:14px;opacity:0;transform:translateY(10px);transition:all .4s cubic-bezier(.25,.46,.45,.94)}
+.res-wrap.show{opacity:1;transform:translateY(0)}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ri{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:12px;position:relative;overflow:hidden}
+.ri::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px}
+.ri.ac::before{background:linear-gradient(90deg,var(--accent),transparent)}
+.ri.te::before{background:linear-gradient(90deg,var(--accent2),transparent)}
+.ri.pu::before{background:linear-gradient(90deg,var(--purple),transparent)}
+.ri.bl::before{background:linear-gradient(90deg,var(--blue),transparent)}
+.rl{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.rv{font-size:21px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1}
+.ru{font-size:11px;color:var(--muted);font-weight:400;font-family:'Space Grotesk',sans-serif}
+.rv.ac{color:var(--accent)}
+.rv.te{color:var(--accent2)}
+.rv.pu{color:var(--purple)}
+.rv.bl{color:var(--blue)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;margin:2px}
+.bk{background:rgba(0,212,170,0.12);color:#00d4aa;border:1px solid rgba(0,212,170,0.2)}
+.bw{background:rgba(255,94,44,0.12);color:#ff7a50;border:1px solid rgba(255,94,44,0.2)}
+.bi{background:rgba(139,92,246,0.12);color:#a78bfa;border:1px solid rgba(139,92,246,0.2)}
+.bb{background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.2)}
+
+/* XONALAR */
+.xona-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  margin-bottom:10px;overflow:hidden;
+  transition:border-color .25s,box-shadow .25s;
+  animation:slideIn .3s cubic-bezier(.25,.46,.45,.94);
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.xona-card.removing{animation:slideOut .25s forwards}
+@keyframes slideOut{to{opacity:0;transform:translateY(-8px) scale(0.97);max-height:0;margin:0;padding:0}}
+.xona-card:focus-within{border-color:var(--border2);box-shadow:0 0 0 1px rgba(255,255,255,0.04)}
+.xhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;user-select:none}
+.xhead-l{display:flex;align-items:center;gap:12px}
+.xnum{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff8c00);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 2px 10px rgba(255,94,44,0.3)}
+.xname{font-size:14px;font-weight:600;letter-spacing:-0.2px}
+.xq{font-size:12px;color:var(--accent2);font-family:'JetBrains Mono',monospace;margin-top:1px}
+.xbody{padding:0 16px 16px;border-top:1px solid var(--border)}
+.chev{font-size:11px;color:var(--muted);transition:transform .3s cubic-bezier(.25,.46,.45,.94)}
+.chev.open{transform:rotate(180deg)}
+.xactions{display:flex;gap:8px;margin-top:12px}
+
+/* TOTAL */
+.total-hero{
+  background:var(--surface);border:1px solid rgba(255,94,44,0.2);border-radius:var(--r);
+  padding:24px 20px;text-align:center;margin-bottom:12px;position:relative;overflow:hidden;
+}
+.total-hero::before{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:250px;height:250px;background:radial-gradient(circle,rgba(255,94,44,0.1) 0%,transparent 70%);pointer-events:none}
+.th-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.th-val{font-size:42px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent);line-height:1;letter-spacing:-1px}
+.th-unit{font-size:16px;color:var(--muted);margin-top:4px}
+.th-sub{font-size:12px;color:var(--muted);margin-top:8px}
 
 /* TABLE */
-.mini-table{width:100%;font-size:12px;border-collapse:collapse}
-.mini-table th{color:var(--muted);text-align:left;padding:6px 4px;border-bottom:1px solid var(--border);font-weight:500}
-.mini-table td{padding:8px 4px;border-bottom:1px solid var(--border);color:var(--text)}
-.mini-table tr:last-child td{border:none}
-
-/* BADGES */
-.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;margin:3px 3px 3px 0}
-.b-ok{background:rgba(78,205,196,0.15);color:#4ECDC4}
-.b-warn{background:rgba(255,107,53,0.15);color:#FF6B35}
-.b-info{background:rgba(150,150,255,0.15);color:#9999ff}
-
-/* HOME PAGE */
-.hero{text-align:center;padding:24px 0 16px}
-.hero-title{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;line-height:1.2}
-.hero-title em{color:var(--accent);font-style:normal}
-.hero-sub{font-size:14px;color:var(--muted);margin-top:8px}
-.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mod-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 14px;cursor:pointer;transition:border-color .2s,transform .1s}
-.mod-tile:active{transform:scale(0.97)}
-.mod-tile.orange{border-top:3px solid var(--accent)}
-.mod-tile.teal{border-top:3px solid var(--accent2)}
-.mod-tile.purple{border-top:3px solid #9999ff}
-.mod-tile.green{border-top:3px solid #7bc67a}
-.tile-icon{font-size:28px;margin-bottom:8px}
-.tile-name{font-size:13px;font-weight:600;margin-bottom:3px}
-.tile-desc{font-size:11px;color:var(--muted)}
+.xtable{width:100%;border-collapse:collapse;font-size:12px}
+.xtable th{color:var(--muted);text-align:left;padding:6px 6px;border-bottom:1px solid var(--border);font-weight:500;font-size:11px;letter-spacing:0.5px}
+.xtable td{padding:9px 6px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.xtable tr:last-child td{border:none}
+.xtable tr{transition:background .15s}
+.xtable tbody tr:active{background:var(--surface2)}
 
 .hidden{display:none}
+.divider{height:1px;background:var(--border);margin:14px 0}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div class="topbar-inner">
-    <div>
-      <div class="app-title">🔥 ISSIQLIQ HISOB</div>
-      <div class="app-sub">Muhandislik kalkulyatori</div>
+    <div class="logo">
+      <div class="logo-icon">🔥</div>
+      <div>
+        <div class="logo-text">Issiqliq Hisob</div>
+        <div class="logo-sub">Muhandislik kalkulyatori</div>
+      </div>
     </div>
-    <div class="offline-dot" id="status-dot" title="Offline ishlaydi"></div>
+    <div class="status"><div class="status-dot"></div>Offline</div>
   </div>
 </div>
 
 <div class="content" id="content">
 
-  <!-- HOME -->
-  <div class="page active" id="page-home">
-    <div class="hero">
-      <div class="hero-title">Hamma hisob<br>bir <em>joyda</em></div>
-      <div class="hero-sub">Tanlang va hisoblang</div>
+<!-- ═══ HOME ═══ -->
+<div class="page active" id="page-home">
+  <div class="home-wrap">
+    <div class="home-hero">
+      <div class="hero-eyebrow">Muhandislik dasturi</div>
+      <div class="hero-h1">Hamma hisob<br>bir <em>joyda</em></div>
+      <div class="hero-p">Radiator · Issiq pol · Gidravlika</div>
     </div>
-    <div class="module-grid">
-      <div class="mod-tile orange" onclick="goPage('poteria')">
-        <div class="tile-icon">🏠</div>
-        <div class="tile-name">Issiqlik yo'qotish</div>
-        <div class="tile-desc">Devor, oyna, eshik, pol</div>
+    <div class="mod-grid">
+      <div class="mtile o" onclick="goPage('xonalar')">
+        <span class="tile-ico">🏘️</span>
+        <div class="tile-n">Xonalar</div>
+        <div class="tile-d">To'liq hisob jadvali</div>
+        <span class="tile-arr">→</span>
       </div>
-      <div class="mod-tile teal" onclick="goPage('radiator')">
-        <div class="tile-icon">📊</div>
-        <div class="tile-name">Radiator</div>
-        <div class="tile-desc">Panel uzunligi, sektsiya</div>
+      <div class="mtile t" onclick="goPage('radiator')">
+        <span class="tile-ico">📊</span>
+        <div class="tile-n">Radiator</div>
+        <div class="tile-d">Panel uzunligi</div>
+        <span class="tile-arr">→</span>
       </div>
-      <div class="mod-tile purple" onclick="goPage('toppol')">
-        <div class="tile-icon">🌡️</div>
-        <div class="tile-name">Issiq pol</div>
-        <div class="tile-desc">Quvur, oqim, karishlik</div>
+      <div class="mtile p" onclick="goPage('toppol')">
+        <span class="tile-ico">🌡️</span>
+        <div class="tile-n">Issiq pol</div>
+        <div class="tile-d">Quvur va oqim</div>
+        <span class="tile-arr">→</span>
       </div>
-      <div class="mod-tile green" onclick="goPage('gidro')">
-        <div class="tile-icon">💧</div>
-        <div class="tile-name">Gidravlika</div>
-        <div class="tile-desc">Sarf, tezlik, bosim</div>
+      <div class="mtile b" onclick="goPage('gidro')">
+        <span class="tile-ico">💧</span>
+        <div class="tile-n">Gidravlika</div>
+        <div class="tile-d">Sarf va bosim</div>
+        <span class="tile-arr">→</span>
       </div>
     </div>
-    <div class="card" style="margin-top:12px">
-      <div class="card-title"><span>ℹ️</span> Qo'llanma</div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.6">
-        Pastdagi menyudan yoki kartochkadan modul tanlang. Parametrlarni kiriting va <strong style="color:var(--accent)">Hisoblash</strong> tugmasini bosing. Dastur internet bo'lmasa ham ishlaydi.
-      </p>
+    <div class="info-card">
+      <p>💡 <strong>Xonalar ro'yxatidan boshlang</strong> — har bir xona uchun to'liq hisob, oxirida umumiy natija chiqadi. Internet kerak emas.</p>
     </div>
   </div>
+</div>
 
-  <!-- POTERIA -->
-  <div class="page" id="page-poteria">
+<!-- ═══ XONALAR ═══ -->
+<div class="page" id="page-xonalar">
+  <div class="pg-wrap">
+    <div class="section-label">Umumiy parametrlar</div>
     <div class="card">
-      <div class="card-title"><span>🌡️</span> Harorat</div>
-      <div class="row2">
-        <div class="field"><label>Tashqi t1 (°C)</label><input type="number" id="t1" value="-25" inputmode="decimal"></div>
-        <div class="field"><label>Ichki t2 (°C)</label><input type="number" id="t2" value="20" inputmode="decimal"></div>
+      <div class="ct"><div class="ct-dot o"></div>Harorat sozlamalari</div>
+      <div class="r2">
+        <div class="field"><label>Tashqi t₁ (°C)</label><input type="number" id="g-t1" value="-25" inputmode="decimal"></div>
+        <div class="field"><label>Ichki t₂ (°C)</label><input type="number" id="g-t2" value="20" inputmode="decimal"></div>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-title"><span>📐</span> Xona o'lchami</div>
-      <div class="row2">
-        <div class="field"><label>Eni (a) m</label><input type="number" id="xa" value="4" step="0.1" inputmode="decimal"></div>
-        <div class="field"><label>Uzunligi (b) m</label><input type="number" id="xb" value="5" step="0.1" inputmode="decimal"></div>
-      </div>
-      <div class="field"><label>Balandlik (h) m</label><input type="number" id="xh" value="2.8" step="0.1" inputmode="decimal"></div>
-    </div>
-    <div class="card">
-      <div class="card-title"><span>🧱</span> Devor</div>
-      <div class="row2">
-        <div class="field"><label>Qalinlik (d) m</label><input type="number" id="dwall" value="0.38" step="0.01" inputmode="decimal"></div>
-        <div class="field"><label>Material</label>
-          <select id="wallmat">
-            <option value="0.64">Xom g'isht</option>
-            <option value="0.70">Pishgan g'isht</option>
-            <option value="0.65">Shlaka blok</option>
-            <option value="0.28">Gaz blok</option>
-            <option value="0.38">Pena/gips blok</option>
-            <option value="0.04">Penoplex</option>
+      <div class="r3">
+        <div class="field"><label>Kirish °C</label><input type="number" id="g-tin" value="75" inputmode="decimal"></div>
+        <div class="field"><label>Chiqish °C</label><input type="number" id="g-tout" value="55" inputmode="decimal"></div>
+        <div class="field"><label>Radiator H</label>
+          <select id="g-rh">
+            <option value="300" data-qnom="899">300 mm</option>
+            <option value="400" data-qnom="1236">400 mm</option>
+            <option value="500" data-qnom="1400" selected>500 mm</option>
+            <option value="600" data-qnom="1624">600 mm</option>
           </select>
         </div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title"><span>🪟</span> Oyna va eshik</div>
-      <div class="row2">
-        <div class="field"><label>Oyna (m²)</label><input type="number" id="oyna" value="2.4" step="0.1" inputmode="decimal"></div>
-        <div class="field"><label>Oyna turi</label>
-          <select id="oynaR">
-            <option value="0.33">Alu 1 sl</option>
-            <option value="0.47">Alu 2 sl</option>
-            <option value="0.68">Plastik</option>
-            <option value="0.16">Vitraj</option>
-          </select>
-        </div>
+
+    <div class="section-label">Xonalar ro'yxati</div>
+    <div id="xonalar-list"></div>
+
+    <button class="btn-add" onclick="addXona()">
+      <span style="font-size:18px">＋</span> Xona qo'shish
+    </button>
+
+    <div style="height:12px"></div>
+    <button class="btn btn-primary" onclick="hisoblaJami()" id="hisob-btn" style="display:none">
+      ⚡ Hammasini hisoblash
+    </button>
+
+    <div id="jami-res" class="hidden" style="margin-top:16px">
+      <div class="section-label">Umumiy natija</div>
+      <div class="total-hero">
+        <div class="th-label">Umumiy issiqlik yo'qotish</div>
+        <div class="th-val" id="jami-total">0</div>
+        <div class="th-unit">Watt</div>
+        <div class="th-sub" id="jami-kwt"></div>
       </div>
-      <div class="field"><label>Eshik (m²)</label><input type="number" id="eshik" value="1.8" step="0.1" inputmode="decimal"></div>
-    </div>
-    <button class="calc-btn" onclick="calcPoteria()">⚡ Hisoblash</button>
-    <div id="res-poteria" class="hidden" style="margin-top:14px">
+      <div class="res-grid" id="jami-cards"></div>
       <div class="card">
-        <div class="card-title"><span>📊</span> Natijalar</div>
-        <div class="res-grid" id="rc-p"></div>
-        <table class="mini-table" id="rt-p">
-          <thead><tr><th>Konstruksiya</th><th>m²</th><th>R</th><th>Q (Wt)</th></tr></thead>
-          <tbody id="rb-p"></tbody>
-        </table>
+        <div class="ct"><div class="ct-dot t"></div>Xonalar jadvali</div>
+        <div style="overflow-x:auto">
+          <table class="xtable">
+            <thead><tr>
+              <th>Xona</th>
+              <th style="text-align:right">Q (Wt)</th>
+              <th style="text-align:right">Radiator</th>
+              <th style="text-align:right">Issiq pol</th>
+            </tr></thead>
+            <tbody id="jami-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- RADIATOR -->
-  <div class="page" id="page-radiator">
+<!-- ═══ RADIATOR ═══ -->
+<div class="page" id="page-radiator">
+  <div class="pg-wrap">
+    <div class="section-label">Kirish ma'lumotlari</div>
     <div class="card">
-      <div class="card-title"><span>🌡️</span> Haroratlar</div>
-      <div class="row2">
+      <div class="ct"><div class="ct-dot t"></div>Haroratlar</div>
+      <div class="r2">
         <div class="field"><label>Kirish (°C)</label><input type="number" id="r-tin" value="75" inputmode="decimal"></div>
         <div class="field"><label>Chiqish (°C)</label><input type="number" id="r-tout" value="55" inputmode="decimal"></div>
       </div>
       <div class="field"><label>Xona harorati (°C)</label><input type="number" id="r-troom" value="20" inputmode="decimal"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span>📊</span> Radiator</div>
+      <div class="ct"><div class="ct-dot o"></div>Radiator parametrlari</div>
       <div class="field"><label>Kerakli Q (Wt)</label><input type="number" id="r-q" value="1500" inputmode="decimal"></div>
-      <div class="field"><label>Balandlik</label>
+      <div class="field"><label>Panel balandligi</label>
         <select id="r-height">
           <option value="300" data-qnom="899">300 mm — 899 Wt/m</option>
           <option value="400" data-qnom="1236">400 mm — 1236 Wt/m</option>
@@ -262,21 +372,24 @@ body{display:flex;flex-direction:column}
         </select>
       </div>
     </div>
-    <button class="calc-btn" onclick="calcRadiator()">⚡ Hisoblash</button>
-    <div id="res-radiator" class="hidden" style="margin-top:14px">
+    <button class="btn btn-primary" onclick="calcRadiator()">⚡ Hisoblash</button>
+    <div class="res-wrap" id="res-radiator">
       <div class="card">
-        <div class="card-title"><span>📊</span> Natijalar</div>
+        <div class="ct"><div class="ct-dot o"></div>Natijalar</div>
         <div class="res-grid" id="rc-r"></div>
         <div id="rd-r" style="margin-top:8px"></div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- ISSIQ POL -->
-  <div class="page" id="page-toppol">
+<!-- ═══ ISSIQ POL ═══ -->
+<div class="page" id="page-toppol">
+  <div class="pg-wrap">
+    <div class="section-label">Kirish ma'lumotlari</div>
     <div class="card">
-      <div class="card-title"><span>🏠</span> Xona</div>
-      <div class="row2">
+      <div class="ct"><div class="ct-dot p"></div>Xona parametrlari</div>
+      <div class="r2">
         <div class="field"><label>Maydon (m²)</label><input type="number" id="tp-s" value="15" step="0.5" inputmode="decimal"></div>
         <div class="field"><label>Quvur qadam</label>
           <select id="tp-step">
@@ -289,8 +402,8 @@ body{display:flex;flex-direction:column}
       </div>
     </div>
     <div class="card">
-      <div class="card-title"><span>🌡️</span> Harorat va qoplama</div>
-      <div class="row2">
+      <div class="ct"><div class="ct-dot t"></div>Harorat va qoplama</div>
+      <div class="r2">
         <div class="field"><label>Kirish harorat</label>
           <select id="tp-tin">
             <option value="45">45 °C</option>
@@ -306,7 +419,7 @@ body{display:flex;flex-direction:column}
           </select>
         </div>
       </div>
-      <div class="row2">
+      <div class="r2">
         <div class="field"><label>Pol qoplama</label>
           <select id="tp-cover">
             <option value="kafel" selected>Kafel</option>
@@ -316,119 +429,252 @@ body{display:flex;flex-direction:column}
         <div class="field"><label>Ulanish (m)</label><input type="number" id="tp-conn" value="5" step="0.5" inputmode="decimal"></div>
       </div>
     </div>
-    <button class="calc-btn" onclick="calcTopPol()">⚡ Hisoblash</button>
-    <div id="res-toppol" class="hidden" style="margin-top:14px">
+    <button class="btn btn-primary" onclick="calcTopPol()">⚡ Hisoblash</button>
+    <div class="res-wrap" id="res-toppol">
       <div class="card">
-        <div class="card-title"><span>📊</span> Natijalar</div>
+        <div class="ct"><div class="ct-dot p"></div>Natijalar</div>
         <div class="res-grid" id="rc-tp"></div>
         <div id="rd-tp" style="margin-top:8px"></div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- GIDRAVLIKA -->
-  <div class="page" id="page-gidro">
+<!-- ═══ GIDRAVLIKA ═══ -->
+<div class="page" id="page-gidro">
+  <div class="pg-wrap">
+    <div class="section-label">Kirish ma'lumotlari</div>
     <div class="card">
-      <div class="card-title"><span>💧</span> Parametrlar</div>
-      <div class="row2">
-        <div class="field"><label>Q (kWt)</label><input type="number" id="g-q" value="10" step="0.5" inputmode="decimal"></div>
+      <div class="ct"><div class="ct-dot b"></div>Tizim parametrlari</div>
+      <div class="r2">
+        <div class="field"><label>Issiqlik Q (kWt)</label><input type="number" id="g-q2" value="10" step="0.5" inputmode="decimal"></div>
         <div class="field"><label>ΔT (°C)</label><input type="number" id="g-dt" value="20" inputmode="decimal"></div>
       </div>
-      <div class="row2">
-        <div class="field"><label>Uzunlik (m)</label><input type="number" id="g-l" value="50" step="5" inputmode="decimal"></div>
-        <div class="field"><label>Quvur diametri</label>
+      <div class="r2">
+        <div class="field"><label>Quvur uzunligi (m)</label><input type="number" id="g-l" value="50" step="5" inputmode="decimal"></div>
+        <div class="field"><label>Diametr</label>
           <select id="g-dn">
-            <option value="16" data-di="13.2">DN16 (13.2mm)</option>
-            <option value="20" data-di="16.6" selected>DN20 (16.6mm)</option>
-            <option value="25" data-di="21.2">DN25 (21.2mm)</option>
-            <option value="32" data-di="26.6">DN32 (26.6mm)</option>
-            <option value="40" data-di="33.2">DN40 (33.2mm)</option>
-            <option value="50" data-di="42.0">DN50 (42.0mm)</option>
+            <option value="16" data-di="13.2">DN 16</option>
+            <option value="20" data-di="16.6" selected>DN 20</option>
+            <option value="25" data-di="21.2">DN 25</option>
+            <option value="32" data-di="26.6">DN 32</option>
+            <option value="40" data-di="33.2">DN 40</option>
+            <option value="50" data-di="42.0">DN 50</option>
           </select>
         </div>
       </div>
     </div>
-    <button class="calc-btn" onclick="calcGidro()">⚡ Hisoblash</button>
-    <div id="res-gidro" class="hidden" style="margin-top:14px">
+    <button class="btn btn-primary" onclick="calcGidro()">⚡ Hisoblash</button>
+    <div class="res-wrap" id="res-gidro">
       <div class="card">
-        <div class="card-title"><span>📊</span> Natijalar</div>
+        <div class="ct"><div class="ct-dot b"></div>Natijalar</div>
         <div class="res-grid" id="rc-g"></div>
         <div id="rd-g" style="margin-top:8px"></div>
       </div>
     </div>
   </div>
-
 </div>
 
-<!-- BOTTOM NAV -->
-<nav class="bottom-nav">
-  <button class="nav-btn active" id="nav-home" onclick="goPage('home')">
-    <div class="nav-icon">🏠</div><div class="nav-label">Bosh</div>
-  </button>
-  <button class="nav-btn" id="nav-poteria" onclick="goPage('poteria')">
-    <div class="nav-icon">🧱</div><div class="nav-label">Yo'qotish</div>
-  </button>
-  <button class="nav-btn" id="nav-radiator" onclick="goPage('radiator')">
-    <div class="nav-icon">📊</div><div class="nav-label">Radiator</div>
-  </button>
-  <button class="nav-btn" id="nav-toppol" onclick="goPage('toppol')">
-    <div class="nav-icon">🌡️</div><div class="nav-label">Issiq pol</div>
-  </button>
-  <button class="nav-btn" id="nav-gidro" onclick="goPage('gidro')">
-    <div class="nav-icon">💧</div><div class="nav-label">Gidro</div>
-  </button>
+</div><!-- /content -->
+
+<nav class="bnav">
+  <button class="nb active" id="nav-home" onclick="goPage('home')"><div class="ni">🏠</div>Bosh</button>
+  <button class="nb" id="nav-xonalar" onclick="goPage('xonalar')"><div class="ni">🏘️</div>Xonalar</button>
+  <button class="nb" id="nav-radiator" onclick="goPage('radiator')"><div class="ni">📊</div>Radiator</button>
+  <button class="nb" id="nav-toppol" onclick="goPage('toppol')"><div class="ni">🌡️</div>Issiq pol</button>
+  <button class="nb" id="nav-gidro" onclick="goPage('gidro')"><div class="ni">💧</div>Gidro</button>
 </nav>
 
 <script>
-function goPage(name){
+// ── STATE ─────────────────────────────────────────────────
+let xonalar=[], xId=0;
+
+// ── NAV ──────────────────────────────────────────────────
+function goPage(n){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('page-'+name).classList.add('active');
-  document.getElementById('nav-'+name).classList.add('active');
-  document.getElementById('content').scrollTo(0,0);
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  const nb=document.getElementById('nav-'+n);
+  if(nb)nb.classList.add('active');
+  document.getElementById('content').scrollTo({top:0,behavior:'smooth'});
 }
 
-function mkCard(label,val,unit,cls=''){
-  return `<div class="res-item"><div class="res-label">${label}</div><div class="res-val ${cls}">${val} <span class="res-unit">${unit}</span></div></div>`;
+// ── XONA ─────────────────────────────────────────────────
+function addXona(){
+  xId++;
+  xonalar.push({id:xId,open:true});
+  renderXonalar();
+  document.getElementById('hisob-btn').style.display='block';
+  setTimeout(()=>{
+    const el=document.getElementById('xona-'+xId);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },150);
 }
 
-function calcPoteria(){
-  const t1=+document.getElementById('t1').value;
-  const t2=+document.getElementById('t2').value;
-  const a=+document.getElementById('xa').value;
-  const b=+document.getElementById('xb').value;
-  const h=+document.getElementById('xh').value;
-  const dw=+document.getElementById('dwall').value;
-  const lam=+document.getElementById('wallmat').value;
-  const sOyna=+document.getElementById('oyna').value;
-  const rOyna=+document.getElementById('oynaR').value;
-  const sEshik=+document.getElementById('eshik').value;
+function removeXona(id){
+  const el=document.getElementById('xona-'+id);
+  if(el){
+    el.classList.add('removing');
+    setTimeout(()=>{
+      xonalar=xonalar.filter(x=>x.id!==id);
+      renderXonalar();
+      if(!xonalar.length){
+        document.getElementById('hisob-btn').style.display='none';
+        document.getElementById('jami-res').classList.add('hidden');
+      }
+    },240);
+  }
+}
+
+function toggleXona(id){
+  saveXonaData(id);
+  const x=xonalar.find(x=>x.id===id);
+  if(x)x.open=!x.open;
+  renderXonalar();
+}
+
+function saveXonaData(id){
+  const x=xonalar.find(x=>x.id===id);
+  if(!x)return;
+  const g=s=>`xn-${id}-${s}`;
+  const el=k=>document.getElementById(g(k));
+  if(el('nom'))x.nom=el('nom').value;
+  if(el('a'))x.a=+el('a').value;
+  if(el('b'))x.b=+el('b').value;
+  if(el('h'))x.h=+el('h').value;
+  if(el('dw'))x.dw=+el('dw').value;
+  if(el('mat'))x.mat=el('mat').value;
+  if(el('oyna'))x.oyna=+el('oyna').value;
+  if(el('oynaR'))x.oynaR=el('oynaR').value;
+  if(el('eshik'))x.eshik=+el('eshik').value;
+  if(el('tp'))x.tp=el('tp').value;
+}
+
+function renderXonalar(){
+  const list=document.getElementById('xonalar-list');
+  const opts=(field,vals,cur)=>vals.map(([v,l])=>`<option value="${v}"${cur===v?'selected':''}>${l}</option>`).join('');
+  list.innerHTML=xonalar.map((x,i)=>`
+  <div class="xona-card" id="xona-${x.id}">
+    <div class="xhead" onclick="toggleXona(${x.id})">
+      <div class="xhead-l">
+        <div class="xnum">${i+1}</div>
+        <div>
+          <div class="xname">${x.nom||`Xona ${i+1}`}</div>
+          <div class="xq">${x.lastQ?x.lastQ+' Wt':'— Wt'}</div>
+        </div>
+      </div>
+      <span class="chev ${x.open?'open':''}">▼</span>
+    </div>
+    ${x.open?`<div class="xbody">
+      <div style="height:14px"></div>
+      <div class="field"><label>Xona nomi</label>
+        <input type="text" id="xn-${x.id}-nom" placeholder="Masalan: Yotoqxona" value="${x.nom||''}">
+      </div>
+      <div class="r3">
+        <div class="field"><label>Eni (m)</label><input type="number" id="xn-${x.id}-a" value="${x.a||4}" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>Uzunlik (m)</label><input type="number" id="xn-${x.id}-b" value="${x.b||5}" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>Balandlik (m)</label><input type="number" id="xn-${x.id}-h" value="${x.h||2.8}" step="0.1" inputmode="decimal"></div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Devor qalinligi (m)</label><input type="number" id="xn-${x.id}-dw" value="${x.dw||0.38}" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label>Devor materiali</label>
+          <select id="xn-${x.id}-mat">
+            ${opts('mat',[['0.64',"Xom g'isht"],['0.70',"Pishgan g'isht"],['0.65','Shlaka blok'],['0.28','Gaz blok'],['0.38','Pena/gips'],['0.04','Penoplex']],x.mat||'0.64')}
+          </select>
+        </div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Oyna (m²)</label><input type="number" id="xn-${x.id}-oyna" value="${x.oyna||2.4}" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>Oyna turi</label>
+          <select id="xn-${x.id}-oynaR">
+            ${opts('oynaR',[['0.33','Alu 1 sl'],['0.47','Alu 2 sl'],['0.68','Plastik'],['0.16','Vitraj']],x.oynaR||'0.33')}
+          </select>
+        </div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Eshik (m²)</label><input type="number" id="xn-${x.id}-eshik" value="${x.eshik||1.8}" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>Issiq pol</label>
+          <select id="xn-${x.id}-tp">
+            ${opts('tp',[["yo'q","Yo'q"],['kafel','Kafel'],['laminate','Laminat']],x.tp||"yo'q")}
+          </select>
+        </div>
+      </div>
+      <div class="xactions">
+        <button class="btn-del" onclick="removeXona(${x.id})">🗑 O'chirish</button>
+      </div>
+    </div>`:''}
+  </div>`).join('');
+}
+
+// ── JAMI HISOB ───────────────────────────────────────────
+function hisoblaJami(){
+  xonalar.forEach(x=>saveXonaData(x.id));
+  const t1=+document.getElementById('g-t1').value;
+  const t2=+document.getElementById('g-t2').value;
+  const tin=+document.getElementById('g-tin').value;
+  const tout=+document.getElementById('g-tout').value;
+  const rhSel=document.getElementById('g-rh');
+  const qNom=+rhSel.options[rhSel.selectedIndex].dataset.qnom;
   const dT=t2-t1;
-  const rWall=dw/lam+0.128;
-  const rEshik=0.33+0.128;
-  const sWall=2*(a+b)*h-sOyna-sEshik;
-  const qW=sWall*dT/rWall;
-  const qO=sOyna*dT/rOyna;
-  const qE=sEshik*dT/rEshik;
-  const qTot=qW+qO+qE;
-  const qFin=qTot*1.1;
+  const dtReal=(tin+tout)/2-t2;
+  const qReal=qNom*Math.pow(Math.max(dtReal,1)/55,1.3);
 
-  document.getElementById('rc-p').innerHTML=
-    mkCard('Jami Q',Math.round(qFin),'Wt','accent')+
-    mkCard('Devor Q',Math.round(qW),'Wt')+
-    mkCard('Oyna Q',Math.round(qO),'Wt')+
-    mkCard('ΔT',dT,'°C','teal');
+  let jamiQ=0,jamiRad=0,jamiTp=0;
 
-  document.getElementById('rb-p').innerHTML=`
-    <tr><td>Devor</td><td>${sWall.toFixed(1)}</td><td>${rWall.toFixed(2)}</td><td>${Math.round(qW)}</td></tr>
-    <tr><td>Oyna</td><td>${sOyna}</td><td>${rOyna}</td><td>${Math.round(qO)}</td></tr>
-    <tr><td>Eshik</td><td>${sEshik}</td><td>${rEshik.toFixed(2)}</td><td>${Math.round(qE)}</td></tr>
-    <tr><td><strong>Infiltr. +10%</strong></td><td>—</td><td>—</td><td>${Math.round(qTot*0.1)}</td></tr>
-    <tr><td><strong>JAMI</strong></td><td>—</td><td>—</td><td><strong>${Math.round(qFin)}</strong></td></tr>`;
-  document.getElementById('res-poteria').classList.remove('hidden');
-  document.getElementById('res-poteria').scrollIntoView({behavior:'smooth',block:'start'});
+  const rows=xonalar.map(x=>{
+    const lam=+x.mat||0.64;
+    const rWall=x.dw/lam+0.128;
+    const sWall=2*((x.a||4)+(x.b||5))*(x.h||2.8)-(x.oyna||2.4)-(x.eshik||1.8);
+    const qW=Math.max(sWall,0)*dT/rWall;
+    const qO=(x.oyna||2.4)*dT/(+x.oynaR||0.33);
+    const qE=(x.eshik||1.8)*dT/(0.33+0.128);
+    const qFin=(qW+qO+qE)*1.1;
+    const radM=qFin/qReal;
+    let tpStr='—'; let tpM=0;
+    if(x.tp&&x.tp!=="yo'q"){
+      const qm2={kafel:{45:89,50:103,55:118},laminate:{45:69,50:80,55:92}}[x.tp][50]||103;
+      const s=(x.a||4)*(x.b||5);
+      tpM=s*(100/20)+10;
+      tpStr=Math.round(tpM)+' m';
+    }
+    x.lastQ=Math.round(qFin);
+    jamiQ+=qFin; jamiRad+=radM; jamiTp+=tpM;
+    return {nom:x.nom||'Xona',q:Math.round(qFin),rad:radM.toFixed(1),tp:tpStr};
+  });
+
+  renderXonalar();
+
+  // Animate total
+  const totalEl=document.getElementById('jami-total');
+  const target=Math.round(jamiQ);
+  let cur=0; const step=Math.max(1,Math.floor(target/40));
+  const timer=setInterval(()=>{
+    cur=Math.min(cur+step,target);
+    totalEl.textContent=cur.toLocaleString();
+    if(cur>=target)clearInterval(timer);
+  },30);
+
+  document.getElementById('jami-kwt').textContent=`≈ ${(jamiQ/1000).toFixed(1)} kWt`;
+  document.getElementById('jami-tbody').innerHTML=rows.map(r=>`
+    <tr>
+      <td>${r.nom}</td>
+      <td style="text-align:right;font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--accent)">${r.q}</td>
+      <td style="text-align:right;color:var(--accent2)">${r.rad} m</td>
+      <td style="text-align:right;color:var(--purple)">${r.tp}</td>
+    </tr>`).join('');
+
+  document.getElementById('jami-cards').innerHTML=
+    mkR('Jami Q',Math.round(jamiQ).toLocaleString(),'Wt','ac')+
+    mkR('Radiator jami',jamiRad.toFixed(1),'m','te')+
+    mkR('Issiq pol',Math.round(jamiTp),'m','pu')+
+    mkR('Xonalar',xonalar.length,'ta','bl');
+
+  const jr=document.getElementById('jami-res');
+  jr.classList.remove('hidden');
+  setTimeout(()=>jr.scrollIntoView({behavior:'smooth',block:'start'}),100);
 }
 
+// ── RADIATOR ─────────────────────────────────────────────
 function calcRadiator(){
   const tin=+document.getElementById('r-tin').value;
   const tout=+document.getElementById('r-tout').value;
@@ -437,92 +683,82 @@ function calcRadiator(){
   const sel=document.getElementById('r-height');
   const qNom=+sel.options[sel.selectedIndex].dataset.qnom;
   const ht=+sel.value;
-  const dtNom=55;
-  const dtReal=(tin+tout)/2-troom;
-  const qReal=qNom*Math.pow(dtReal/dtNom,1.3);
+  const dtNom=55, dtReal=(tin+tout)/2-troom;
+  const qReal=qNom*Math.pow(Math.max(dtReal,1)/dtNom,1.3);
   const panels=q/qReal;
-  const panelM=Math.ceil(panels*10)/10;
-
   document.getElementById('rc-r').innerHTML=
-    mkCard('Panel uzunligi',panelM.toFixed(1),'m','accent')+
-    mkCard('1m Q haqiqiy',Math.round(qReal),'Wt/m')+
-    mkCard('ΔT haqiqiy',dtReal.toFixed(0),'°C','teal')+
-    mkCard('Balandlik',ht,'mm');
-
+    mkR('Panel uzunligi',(Math.ceil(panels*10)/10).toFixed(1),'m','ac')+
+    mkR('1m Q haqiqiy',Math.round(qReal),'Wt/m','te')+
+    mkR('ΔT haqiqiy',dtReal.toFixed(1),'°C','pu')+
+    mkR('Balandlik',ht,'mm','bl');
   document.getElementById('rd-r').innerHTML=
-    `<span class="badge b-ok">✓ ${panelM.toFixed(1)} m panel yotqizing</span>
-     <span class="badge b-info">Δt nom = ${dtNom}°C → haq = ${dtReal.toFixed(1)}°C</span>`;
-  document.getElementById('res-radiator').classList.remove('hidden');
-  document.getElementById('res-radiator').scrollIntoView({behavior:'smooth',block:'start'});
+    `<span class="badge bk">✓ ${(Math.ceil(panels*10)/10).toFixed(1)} m panel yotqizing</span>
+     <span class="badge bi">ΔT = ${dtReal.toFixed(1)}°C</span>`;
+  showRes('res-radiator');
 }
 
+// ── ISSIQ POL ────────────────────────────────────────────
 function calcTopPol(){
   const s=+document.getElementById('tp-s').value;
   const step=+document.getElementById('tp-step').value;
   const tin=+document.getElementById('tp-tin').value;
-  const troom=+document.getElementById('tp-troom').value;
   const cover=document.getElementById('tp-cover').value;
   const conn=+document.getElementById('tp-conn').value;
-
-  const qMap={kafel:{45:89,50:103,55:118},laminate:{45:69,50:80,55:92}};
-  const qm2=qMap[cover][tin];
+  const qm2={kafel:{45:89,50:103,55:118},laminate:{45:69,50:80,55:92}}[cover][tin];
   const qTotal=s*qm2;
-  const loopLen=s*(100/step);
-  const totalLen=loopLen+conn*2;
-  const rVetka=(0.017*totalLen).toFixed(2);
+  const totalLen=s*(100/step)+conn*2;
   const flow=((qTotal/11.63*1000/3600/1000)*60).toFixed(2);
-
   document.getElementById('rc-tp').innerHTML=
-    mkCard('1m² Q',Math.round(qm2),'Wt/m²')+
-    mkCard('Jami Q',Math.round(qTotal),'Wt','accent')+
-    mkCard('Quvur uzunligi',Math.round(totalLen),'m','teal')+
-    mkCard('Oqim',flow,'L/min');
-
+    mkR('1m² Q',qm2,'Wt/m²','ac')+
+    mkR('Jami Q',Math.round(qTotal),'Wt','te')+
+    mkR('Quvur uzunligi',Math.round(totalLen),'m','pu')+
+    mkR('Oqim',flow,'L/min','bl');
   document.getElementById('rd-tp').innerHTML=
-    `<span class="badge b-ok">Karishlik R: ${rVetka} kPa</span>
-     <span class="badge b-info">Qadam: ${step}sm / ${tin}°C kirish</span>
-     <span class="badge b-warn">Qoplama: ${cover==='kafel'?'Kafel':'Laminat'}</span>`;
-  document.getElementById('res-toppol').classList.remove('hidden');
-  document.getElementById('res-toppol').scrollIntoView({behavior:'smooth',block:'start'});
+    `<span class="badge bk">R = ${(0.017*totalLen).toFixed(2)} kPa</span>
+     <span class="badge bi">Qadam: ${step} sm</span>
+     <span class="badge bw">${cover==='kafel'?'Kafel':'Laminat'} / ${tin}°C</span>`;
+  showRes('res-toppol');
 }
 
+// ── GIDRAVLIKA ───────────────────────────────────────────
 function calcGidro(){
-  const q=+document.getElementById('g-q').value;
+  const q=+document.getElementById('g-q2').value;
   const dt=+document.getElementById('g-dt').value;
   const l=+document.getElementById('g-l').value;
   const sel=document.getElementById('g-dn');
   const di=+sel.options[sel.selectedIndex].dataset.di;
-
   const G=q/(1.163*dt);
-  const Gls=G/3600;
-  const A=Math.PI*(di/1000/2)**2;
-  const v=Gls*1000/A/1000;
+  const v=(G/3600*1000)/(Math.PI*(di/1000/2)**2)/1000;
   const Re=v*(di/1000)/0.000658;
-  const lam2=Re<2300?64/Re:0.316/Math.pow(Re,0.25);
-  const R=lam2/(di/1000)*(v**2/2*1000)*0.001;
-  const dP=R*l;
-  const regime=Re<2300?'Laminar 🟢':'Turbulent 🔵';
-  const vStatus=v<0.3?'⚠️ Past (kichrayt)':v>1.5?'⚠️ Baland (kattal)':'✓ Normal';
-
+  const lam=Re<2300?64/Re:0.316/Math.pow(Re,0.25);
+  const dP=lam/(di/1000)*(v**2/2*1000)*0.001*l;
   document.getElementById('rc-g').innerHTML=
-    mkCard('G sarf',G.toFixed(2),'m³/soat','accent')+
-    mkCard('Tezlik',v.toFixed(2),'m/s')+
-    mkCard('Reynolds',Math.round(Re),' ','teal')+
-    mkCard('ΔP',Math.round(dP),'Pa');
-
+    mkR('G sarf',G.toFixed(2),'m³/h','ac')+
+    mkR('Tezlik',v.toFixed(2),'m/s','te')+
+    mkR('Reynolds',Math.round(Re),' ','pu')+
+    mkR('ΔP',Math.round(dP),'Pa','bl');
+  const ok=v>=0.3&&v<=1.5;
   document.getElementById('rd-g').innerHTML=
-    `<span class="badge b-info">Rejim: ${regime}</span>
-     <span class="badge ${v<0.3||v>1.5?'b-warn':'b-ok'}">v: ${vStatus}</span>
-     <span class="badge b-info">DN: ${sel.value}mm (di=${di}mm)</span>`;
-  document.getElementById('res-gidro').classList.remove('hidden');
-  document.getElementById('res-gidro').scrollIntoView({behavior:'smooth',block:'start'});
+    `<span class="badge ${Re<2300?'bk':'bi'}">${Re<2300?'Laminar':'Turbulent'}</span>
+     <span class="badge ${ok?'bk':'bw'}">v ${v.toFixed(2)} m/s — ${ok?'Normal':v<0.3?'Past (diametr kichrayt)':'Baland (diametr kattal)'}</span>`;
+  showRes('res-gidro');
 }
 
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').then(()=>{
-    document.getElementById('status-dot').style.background='#4ECDC4';
-  });
+// ── HELPERS ──────────────────────────────────────────────
+function mkR(label,val,unit,cls){
+  return `<div class="ri ${cls}"><div class="rl">${label}</div><div class="rv ${cls}">${val} <span class="ru">${unit}</span></div></div>`;
 }
+function showRes(id){
+  const el=document.getElementById(id);
+  el.classList.add('show');
+  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+
+// ── PWA ──────────────────────────────────────────────────
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+// Init
+addXona();
 </script>
 </body>
 </html>
